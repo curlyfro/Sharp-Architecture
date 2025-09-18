@@ -1,10 +1,12 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SharpArch.Core.PersistenceSupport;
 using Northwind.Core;
 using NUnit.Framework;
 using SharpArch.Testing.NUnit;
 using SharpArch.Testing.NUnit.NHibernate;
 using SharpArch.Data.NHibernate;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Data
 {

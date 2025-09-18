@@ -1,7 +1,9 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Northwind.Core;
 using SharpArch.Core.DomainModel;
 using SharpArch.Testing.NUnit;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Core
 {

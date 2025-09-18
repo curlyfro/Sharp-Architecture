@@ -1,9 +1,10 @@
-﻿using System.Web.Mvc;
 using System;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace Northwind.Web.Controllers
 {
-    [HandleError]
+    [ApiController]
     public class HomeController : Controller
     {
         public ActionResult Index() {

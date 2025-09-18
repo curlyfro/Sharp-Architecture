@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using NUnit.Framework;
 using SharpArch.Core.PersistenceSupport;
 using Northwind.Core;
@@ -7,6 +7,8 @@ using System.Diagnostics;
 using SharpArch.Core.DomainModel;
 using SharpArch.Data.NHibernate;
 using SharpArch.Testing.NUnit.NHibernate;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Data
 {

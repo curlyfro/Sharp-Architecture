@@ -1,4 +1,3 @@
-﻿using System.Web.Mvc;
 using Northwind.Core;
 using SharpArch.Core.PersistenceSupport;
 using SharpArch.Core.DomainModel;
@@ -6,10 +5,12 @@ using System.Collections.Generic;
 using SharpArch.Web.NHibernate;
 using System;
 using SharpArch.Core;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace Northwind.Web.Controllers
 {
-    [HandleError]
+    [ApiController]
     public class CategoriesController : Controller
     {
         public CategoriesController(IRepository<Category> categoryRepository) {
@@ -38,7 +39,7 @@ namespace Northwind.Web.Controllers
 
         /// <summary>
         /// An example of creating an object with an auto incrementing ID.
-        /// 
+        ///
         /// Because this uses a declarative transaction, everything within this method is wrapped
         /// within a single transaction.
         /// </summary>

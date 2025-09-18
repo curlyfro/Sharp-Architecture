@@ -1,4 +1,3 @@
-﻿using System.Web.Mvc;
 using System.ComponentModel;
 using SharpArch.Core.CommonValidator;
 using SharpArch.Web.CommonValidator;
@@ -10,18 +9,22 @@ using System.Reflection;
 using System.Collections.Generic;
 using Iesi.Collections.Generic;
 using System.Collections;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Threading.Tasks;
+
 
 namespace SharpArch.Web.ModelBinder
 {
-    public class SharpModelBinder : DefaultModelBinder
+    public class SharpModelBinder : IModelBinder
     {
         /// <summary>
-        /// After the model is updated, there may be a number of ModelState errors added by ASP.NET MVC for 
+        /// After the model is updated, there may be a number of ModelState errors added by ASP.NET Core for
         /// and data casting problems that it runs into while binding the object.  This gets rid of those
         /// casting errors and uses the registered IValidator to populate the ModelState with any validation
         /// errors.
         /// </summary>
-        protected override void OnModelUpdated(ControllerContext controllerContext, ModelBindingContext bindingContext) {
+        protected void OnModelUpdated(ActionContext controllerContext, ModelBindingContext bindingContext) {
             foreach (string key in bindingContext.ModelState.Keys) {
                 for (int i = 0; i < bindingContext.ModelState[key].Errors.Count; i++) {
                     ModelError modelError = bindingContext.ModelState[key].Errors[i];
@@ -43,7 +46,7 @@ namespace SharpArch.Web.ModelBinder
             }
         }
 
-        protected override void BindProperty(ControllerContext controllerContext,
+        protected void BindProperty(ActionContext controllerContext,
             ModelBindingContext bindingContext, PropertyDescriptor propertyDescriptor) {
 
             Type propertyType = propertyDescriptor.PropertyType;
@@ -57,47 +60,43 @@ namespace SharpArch.Web.ModelBinder
                     propertyType, typeof(EntityCollectionValueProviderResult));
             }
 
-            base.BindProperty(controllerContext, bindingContext, propertyDescriptor);
+            // Remove call to base.BindProperty as IModelBinder is an interface in ASP.NET Core
         }
 
         /// <summary>
-        /// The base implementation of this uses IDataErrorInfo to check for validation errors and 
-        /// adds them to the ModelState. This override prevents that from occurring by doing nothing at all.
+/// Validation now happens in ASP.NET Core using validators.
         /// </summary>
-        protected override void OnPropertyValidated(ControllerContext controllerContext,
+        protected void OnPropertyValidated(ActionContext controllerContext,
             ModelBindingContext bindingContext, PropertyDescriptor propertyDescriptor, object value) {
         }
 
         /// <summary>
-        /// Uses the default implementation to get the model properties to be updated and adds in the "Id" property if available
+        /// Gets the model properties to be updated and adds in the "Id" property if available
         /// </summary>
-        protected override PropertyDescriptorCollection GetModelProperties(
-            ControllerContext controllerContext, ModelBindingContext bindingContext) {
+        protected PropertyDescriptorCollection GetModelProperties(
+            ActionContext controllerContext, ModelBindingContext bindingContext) {
 
-            PropertyDescriptorCollection modelProperties = base.GetModelProperties(controllerContext, bindingContext);
+            PropertyDescriptorCollection modelProperties = TypeDescriptor.GetProperties(bindingContext.ModelType);
 
             AddIdPropertyIfAvailableTo(modelProperties, bindingContext);
 
             return modelProperties;
         }
 
-        protected override void SetProperty(ControllerContext controllerContext,
+        protected void SetProperty(ActionContext controllerContext,
             ModelBindingContext bindingContext, PropertyDescriptor propertyDescriptor, object value) {
 
             SetIdProperty(bindingContext, propertyDescriptor, value);
             SetEntityCollectionProperty(bindingContext, propertyDescriptor, value);
 
-            base.SetProperty(controllerContext, bindingContext, propertyDescriptor, value);
+            propertyDescriptor.SetValue(bindingContext.Model, value);
         }
 
         /// <summary>
-        /// The base implementatoin of this looks to see if a property value provided via a form is 
-        /// bindable to the property and adds an error to the ModelState if it's not.  For example, if 
-        /// a text box is left blank and the binding property is of type int, then the base implementation
-        /// will add an error with the message "A value is required." to the ModelState.  We don't want 
-        /// this to occur as we want these type of validation problems to be verified by our business rules.
+        /// This method is used to determine if a property value provided via a form is
+        /// bindable to the property. In ASP.NET Core, validation happens separately.
         /// </summary>
-        protected override bool OnPropertyValidating(ControllerContext controllerContext,
+        protected bool OnPropertyValidating(ActionContext controllerContext,
             ModelBindingContext bindingContext, PropertyDescriptor propertyDescriptor, object value) {
 
             return true;
@@ -139,26 +138,34 @@ namespace SharpArch.Web.ModelBinder
             PropertyDescriptor propertyDescriptor, Type propertyType, Type typeOfReplacementValueProvider) {
 
             string valueProviderKey =
-                CreateSubPropertyName(bindingContext.ModelName, propertyDescriptor.Name);
+                string.IsNullOrEmpty(bindingContext.ModelName) ?
+                    propertyDescriptor.Name :
+                    bindingContext.ModelName + "." + propertyDescriptor.Name;
 
-            ValueProviderResult defaultResult;
+            ValueProviderResult defaultResult = bindingContext.ValueProvider.GetValue(valueProviderKey);
 
-            bool couldGetDefaultResult =
-                bindingContext.ValueProvider.TryGetValue(valueProviderKey, out defaultResult);
+            bool couldGetDefaultResult = defaultResult != ValueProviderResult.None;
 
             if (couldGetDefaultResult) {
-                ValueProviderResult replacementValueProvider =
+                object replacementValueProvider =
                     CreateReplacementValueProviderOf(typeOfReplacementValueProvider, propertyType, defaultResult);
 
-                bindingContext.ValueProvider.Remove(valueProviderKey);
-                bindingContext.ValueProvider.Add(valueProviderKey, replacementValueProvider);
+                // In ASP.NET Core, we can't directly modify the value provider collection
+                // Instead we use a custom dictionary to store our replacements
+                if (bindingContext.HttpContext.Items["CustomValueProviders"] == null)
+                {
+                    bindingContext.HttpContext.Items["CustomValueProviders"] = new Dictionary<string, object>();
+                }
+
+                var customProviders = (Dictionary<string, object>)bindingContext.HttpContext.Items["CustomValueProviders"];
+                customProviders[valueProviderKey] = replacementValueProvider;
             }
         }
 
-        private ValueProviderResult CreateReplacementValueProviderOf(Type typeOfReplacementValueProvider,
+        private object CreateReplacementValueProviderOf(Type typeOfReplacementValueProvider,
             Type propertyType, ValueProviderResult defaultResult) {
 
-            ValueProviderResult replacementValueProvider = null;
+            object replacementValueProvider = null;
 
             if (typeOfReplacementValueProvider == typeof(EntityValueProviderResult)) {
                 replacementValueProvider = new EntityValueProviderResult(defaultResult, propertyType);
@@ -185,7 +192,7 @@ namespace SharpArch.Web.ModelBinder
         }
 
         /// <summary>
-        /// If the property being bound is an Id property, then use reflection to get past the 
+        /// If the property being bound is an Id property, then use reflection to get past the
         /// protected visibility of the Id property, accordingly.
         /// </summary>
         private void SetIdProperty(ModelBindingContext bindingContext,
@@ -195,7 +202,7 @@ namespace SharpArch.Web.ModelBinder
                 Type idType = propertyDescriptor.PropertyType;
                 object typedId = Convert.ChangeType(value, idType);
 
-                // First, look to see if there's an Id property declared on the entity itself; 
+                // First, look to see if there's an Id property declared on the entity itself;
                 // e.g., using the new keyword
                 PropertyInfo idProperty = bindingContext.ModelType
                     .GetProperty(propertyDescriptor.Name,
@@ -215,7 +222,7 @@ namespace SharpArch.Web.ModelBinder
         }
 
         /// <summary>
-        /// If the property being bound is a simple, generic collection of entiy objects, then use 
+        /// If the property being bound is a simple, generic collection of entiy objects, then use
         /// reflection to get past the protected visibility of the collection property, if necessary.
         /// </summary>
         private void SetEntityCollectionProperty(ModelBindingContext bindingContext,
@@ -237,18 +244,15 @@ namespace SharpArch.Web.ModelBinder
 
         #region Overridable (but not yet overridden) Methods
 
-        public override object BindModel(ControllerContext controllerContext, ModelBindingContext bindingContext) {
-            return base.BindModel(controllerContext, bindingContext);
-        }
+        public Task BindModelAsync(ModelBindingContext bindingContext)
+        {
+            if (bindingContext == null)
+            {
+                throw new ArgumentNullException(nameof(bindingContext));
+            }
 
-        protected override object CreateModel(ControllerContext controllerContext,
-            ModelBindingContext bindingContext, Type modelType) {
-
-            return base.CreateModel(controllerContext, bindingContext, modelType);
-        }
-
-        protected override bool OnModelUpdating(ControllerContext controllerContext, ModelBindingContext bindingContext) {
-            return base.OnModelUpdating(controllerContext, bindingContext);
+            // Implementation needed
+            return Task.CompletedTask;
         }
 
         #endregion

@@ -1,6 +1,8 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Core.DomainModel;
 using SharpArch.Core;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.SharpArch.Core.DomainModel
 {
@@ -37,26 +39,26 @@ namespace Tests.SharpArch.Core.DomainModel
                 Id = 1,
                 Name = "Luis"
             };
-            Assert.IsFalse(anotherType.Equals(valType));
+            ClassicAssert.IsFalse(anotherType.Equals(valType));
         }
 
         [Test]
         public void ShouldBeEqualWithSameReference() {
             var valType = new DummyValueType();
-            Assert.AreEqual(valType, valType);
+            ClassicAssert.AreEqual(valType, valType);
         }
 
         [Test]
         public void ShouldBeEqualSameReferenceWithNonNullValues() {
             var valType = new DummyValueType { Id = 1, Name = "Luis" };
-            Assert.AreEqual(valType, valType);
+            ClassicAssert.AreEqual(valType, valType);
         }
 
         [Test]
         public void ShouldBeEqualWithDifferentReferences() {
             var valType = new DummyValueType { Id = 1, Name = "Luis" };
             var anotherValType = new DummyValueType { Id = 1, Name = "Luis" };
-            Assert.AreEqual(anotherValType, valType);
+            ClassicAssert.AreEqual(anotherValType, valType);
         }
 
         [Test]
@@ -66,14 +68,14 @@ namespace Tests.SharpArch.Core.DomainModel
                 Id = 10,
                 Name = "Luis"
             };
-            Assert.AreNotEqual(anotherValType, valType);
+            ClassicAssert.AreNotEqual(anotherValType, valType);
         }
 
         [Test]
         public void ShouldNotBeEqualToNull() {
             var valType = new DummyValueType { Id = 1, Name = "Luis" };
-            Assert.AreNotEqual(null, valType);
-            Assert.AreNotEqual(valType, null);
+            ClassicAssert.AreNotEqual(null, valType);
+            ClassicAssert.AreNotEqual(valType, null);
         }
 
         [Test]
@@ -83,7 +85,7 @@ namespace Tests.SharpArch.Core.DomainModel
                 Id = 10,
                 Name = "Miguel"
             };
-            Assert.AreEqual(valType.GetHashCode(), anotherValType.GetHashCode());
+            ClassicAssert.AreEqual(valType.GetHashCode(), anotherValType.GetHashCode());
         }
 
         [Test]
@@ -94,18 +96,18 @@ namespace Tests.SharpArch.Core.DomainModel
                 Name = "Rui"
             };
 
-            Assert.IsFalse(valType == anotherValType);
-            Assert.IsTrue(valType != anotherValType);
+            ClassicAssert.IsFalse(valType == anotherValType);
+            ClassicAssert.IsTrue(valType != anotherValType);
         }
 
         [Test]
         public void ShouldNotBeEqualToNullWithOperators() {
             var valType = new DummyValueType { Id = 1, Name = "Luis" };
 
-            Assert.IsFalse(null == valType);
-            Assert.IsFalse(valType == null);
-            Assert.IsTrue(null != valType);
-            Assert.IsTrue(valType != null);
+            ClassicAssert.IsFalse(null == valType);
+            ClassicAssert.IsFalse(valType == null);
+            ClassicAssert.IsTrue(null != valType);
+            ClassicAssert.IsTrue(valType != null);
         }
 
         public class DummyValueType : ValueObject
@@ -121,7 +123,7 @@ namespace Tests.SharpArch.Core.DomainModel
         }
 
         /// <summary>
-        /// This is a nonsense object; i.e., it doesn't make sense to have 
+        /// This is a nonsense object; i.e., it doesn't make sense to have
         /// a value object with a domain signature.
         /// </summary>
         public class ValueObjectWithDomainSignature : ValueObject

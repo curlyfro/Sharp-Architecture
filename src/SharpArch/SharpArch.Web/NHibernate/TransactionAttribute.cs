@@ -1,7 +1,10 @@
-﻿using System.Web.Mvc;
 using SharpArch.Data.NHibernate;
 using System;
 using NHibernate;
+using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Mvc.Filters;
+
 
 namespace SharpArch.Web.NHibernate
 {

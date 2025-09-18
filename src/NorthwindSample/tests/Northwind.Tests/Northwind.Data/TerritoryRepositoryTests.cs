@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Data.NHibernate;
 using Northwind.Core;
 using SharpArch.Core.PersistenceSupport;
@@ -6,6 +6,8 @@ using SharpArch.Testing.NUnit;
 using SharpArch.Testing.NUnit.NHibernate;
 using SharpArch.Core.PersistenceSupport.NHibernate;
 using Northwind.Core.Organization;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Data
 {

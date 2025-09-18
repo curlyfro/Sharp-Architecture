@@ -1,9 +1,11 @@
-﻿using Northwind.ApplicationServices;
+using Northwind.ApplicationServices;
 using NUnit.Framework;
 using Northwind.Web.Controllers;
-using System.Web.Mvc;
 using Rhino.Mocks;
-using MvcContrib.TestHelper;
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace Tests.Northwind.Web.Controllers
 {
@@ -15,8 +17,11 @@ namespace Tests.Northwind.Web.Controllers
             DashboardController controller =
                 new DashboardController(CreateMockDashboardServiceRepository());
 
-            ViewResult result =
-                controller.Index().AssertViewRendered().ForView("");
+            ActionResult actionResult = controller.Index();
+            Assert.That(actionResult, Is.InstanceOf<ViewResult>());
+
+            ViewResult result = (ViewResult)actionResult;
+            Assert.That(result.ViewName, Is.EqualTo("") | Is.Null);
 
             Assert.That(result.ViewData, Is.Not.Null);
             Assert.That(result.ViewData.Model as DashboardService.DashboardSummaryDto, Is.Not.Null);

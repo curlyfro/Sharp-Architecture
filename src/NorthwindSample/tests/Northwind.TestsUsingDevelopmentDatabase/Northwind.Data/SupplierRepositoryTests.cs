@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Northwind.Core.DataInterfaces;
 using Northwind.Core;
 using System.Diagnostics;
@@ -6,6 +6,8 @@ using SharpArch.Data.NHibernate;
 using Northwind.Data;
 using SharpArch.Testing.NUnit.NHibernate;
 using System.Collections.Generic;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Data
 {

@@ -1,6 +1,7 @@
-﻿using SharpArch.Core;
-using System.Web.Mvc;
+using SharpArch.Core;
 using Northwind.ApplicationServices;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace Northwind.Web.Controllers
 {

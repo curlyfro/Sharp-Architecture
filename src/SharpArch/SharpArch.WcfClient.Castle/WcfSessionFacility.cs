@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using Castle.MicroKernel.ModelBuilder;
 using Castle.MicroKernel;
 using Castle.Core;
 using Castle.Core.Configuration;
-using System.ServiceModel;
+using CoreWCF;
 
 namespace SharpArch.WcfClient.Castle
 {
@@ -28,7 +28,7 @@ namespace SharpArch.WcfClient.Castle
             if (value != null) {
                 shouldManage = (bool)value;
             }
-            
+
             if (!shouldManage)
                 return;
 
@@ -37,7 +37,7 @@ namespace SharpArch.WcfClient.Castle
             if (communicationObject != null) {
                 try {
                     if (communicationObject.State != CommunicationState.Faulted) {
-                        communicationObject.Close();
+                        communicationObject.CloseAsync().GetAwaiter().GetResult();
                     }
                     else {
                         communicationObject.Abort();

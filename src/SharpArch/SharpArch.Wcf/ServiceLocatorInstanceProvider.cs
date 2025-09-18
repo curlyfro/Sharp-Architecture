@@ -1,9 +1,9 @@
-﻿using System.ServiceModel;
-using System.ServiceModel.Dispatcher;
+using CoreWCF;
+using CoreWCF.Dispatcher;
 using System;
-using System.ServiceModel.Channels;
+using CoreWCF.Channels;
 using SharpArch.Core;
-using Microsoft.Practices.ServiceLocation;
+using CommonServiceLocator;
 
 namespace SharpArch.Wcf
 {
@@ -18,7 +18,7 @@ namespace SharpArch.Wcf
         }
 
         /// <summary>
-        /// Replicates the behavior of <see cref="SharpArch.Core.SafeServiceLocator" /> 
+        /// Replicates the behavior of <see cref="SharpArch.Core.SafeServiceLocator" />
         /// to create an instance of the requested WCF service.
         /// </summary>
         public object GetInstance(InstanceContext instanceContext, Message message) {

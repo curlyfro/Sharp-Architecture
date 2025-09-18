@@ -1,98 +1,100 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using System.Collections;
 using System;
+using NUnit.Framework.Legacy;
+
 
 namespace SharpArch.Testing.NUnit
 {
     public delegate void MethodThatThrows();
 
     /// <summary>
-    /// Traken from http://code.google.com/p/codecampserver/source/browse/trunk/src/UnitTests/SpecExtensions.cs, 
-    /// these extensions provide a number of fluent methods to test objects.  These are optional methods which 
+    /// Traken from http://code.google.com/p/codecampserver/source/browse/trunk/src/UnitTests/SpecExtensions.cs,
+    /// these extensions provide a number of fluent methods to test objects.  These are optional methods which
     /// may be used in addition to, or in lieu of, NUnit.Framework.SyntaxHelpers.
     /// </summary>
     public static class SyntaxHelpers
     {
         public static void ShouldBeFalse(this bool condition) {
-            Assert.IsFalse(condition);
+            ClassicAssert.IsFalse(condition);
         }
 
         public static void ShouldBeTrue(this bool condition) {
-            Assert.IsTrue(condition);
+            ClassicAssert.IsTrue(condition);
         }
 
         public static object ShouldEqual(this object actual, object expected) {
-            Assert.AreEqual(expected, actual);
+            ClassicAssert.AreEqual(expected, actual);
             return expected;
         }
 
         public static object ShouldNotEqual(this object actual, object expected) {
-            Assert.AreNotEqual(expected, actual);
+            ClassicAssert.AreNotEqual(expected, actual);
             return expected;
         }
 
         public static void ShouldBeNull(this object anObject) {
-            Assert.IsNull(anObject);
+            ClassicAssert.IsNull(anObject);
         }
 
         public static void ShouldBeNull(this object anObject, string message) {
-            Assert.IsNull(anObject, message);
+            ClassicAssert.IsNull(anObject, message);
         }
 
         public static void ShouldNotBeNull(this object anObject) {
-            Assert.IsNotNull(anObject);
+            ClassicAssert.IsNotNull(anObject);
         }
 
         public static void ShouldNotBeNull(this object anObject, string message) {
-            Assert.IsNotNull(anObject, message);
+            ClassicAssert.IsNotNull(anObject, message);
         }
 
         public static object ShouldBeTheSameAs(this object actual, object expected) {
-            Assert.AreSame(expected, actual);
+            ClassicAssert.AreSame(expected, actual);
             return expected;
         }
 
         public static object ShouldNotBeTheSameAs(this object actual, object expected) {
-            Assert.AreNotSame(expected, actual);
+            ClassicAssert.AreNotSame(expected, actual);
             return expected;
         }
 
         public static void ShouldBeOfType(this object actual, Type expected) {
-            Assert.IsInstanceOf(expected, actual);
+            ClassicAssert.IsInstanceOf(expected, actual);
         }
 
         public static void ShouldNotBeOfType(this object actual, Type expected) {
-            Assert.IsNotInstanceOf(expected, actual);
+            ClassicAssert.IsNotInstanceOf(expected, actual);
         }
 
         public static void ShouldContain(this IList actual, object expected) {
-            Assert.Contains(expected, actual);
+            ClassicAssert.Contains(expected, actual);
         }
 
         public static IComparable ShouldBeGreaterThan(this IComparable arg1, IComparable arg2) {
-            Assert.Greater(arg1, arg2);
+            ClassicAssert.Greater(arg1, arg2);
             return arg2;
         }
 
         public static IComparable ShouldBeLessThan(this IComparable arg1, IComparable arg2) {
-            Assert.Less(arg1, arg2);
+            ClassicAssert.Less(arg1, arg2);
             return arg2;
         }
 
         public static void ShouldBeEmpty(this ICollection collection) {
-            Assert.IsEmpty(collection);
+            ClassicAssert.IsEmpty(collection);
         }
 
         public static void ShouldBeEmpty(this string aString) {
-            Assert.IsEmpty(aString);
+            ClassicAssert.IsEmpty(aString);
         }
 
         public static void ShouldNotBeEmpty(this ICollection collection) {
-            Assert.IsNotEmpty(collection);
+            ClassicAssert.IsNotEmpty(collection);
         }
 
         public static void ShouldNotBeEmpty(this string aString) {
-            Assert.IsNotEmpty(aString);
+            ClassicAssert.IsNotEmpty(aString);
         }
 
         public static void ShouldContain(this string actual, string expected) {
@@ -123,12 +125,12 @@ namespace SharpArch.Testing.NUnit
                 method();
             }
             catch (Exception e) {
-                Assert.AreEqual(exceptionType, e.GetType());
+                ClassicAssert.AreEqual(exceptionType, e.GetType());
                 exception = e;
             }
 
             if (exception == null) {
-                Assert.Fail(String.Format("Expected {0} to be thrown.", exceptionType.FullName));
+                ClassicAssert.Fail(String.Format("Expected {0} to be thrown.", exceptionType.FullName));
             }
 
             return exception;
@@ -136,7 +138,7 @@ namespace SharpArch.Testing.NUnit
 
         public static void ShouldEqualSqlDate(this DateTime actual, DateTime expected) {
             TimeSpan timeSpan = actual - expected;
-            Assert.Less(Math.Abs(timeSpan.TotalMilliseconds), 3);
+            ClassicAssert.Less(Math.Abs(timeSpan.TotalMilliseconds), 3);
         }
     }
 }

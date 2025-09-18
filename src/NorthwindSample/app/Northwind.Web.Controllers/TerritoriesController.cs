@@ -1,4 +1,3 @@
-﻿using System.Web.Mvc;
 using Northwind.Wcf;
 using System.ServiceModel;
 using Northwind.WcfServices;
@@ -6,6 +5,8 @@ using System;
 using Northwind.Wcf.Dtos;
 using System.Collections.Generic;
 using SharpArch.Core;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace Northwind.Web.Controllers
 {

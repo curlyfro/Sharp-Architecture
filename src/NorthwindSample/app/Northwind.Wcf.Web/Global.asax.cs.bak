@@ -1,18 +1,20 @@
-﻿using System;
+using System;
 using Castle.Windsor;
-using System.Web;
 using CommonServiceLocator.WindsorAdapter;
 using Microsoft.Practices.ServiceLocation;
 using SharpArch.Data.NHibernate;
 using SharpArch.Wcf.NHibernate;
 using Northwind.Data.NHibernateMaps;
 using Northwind.Wcf.Web.CastleWindsor;
+using Microsoft.AspNetCore.Http;
+
+using System.Threading.Tasks;
+
 
 namespace Northwind.Wcf.Web
 {
-    public class Global : HttpApplication
-    {
-        protected void Application_Start(object sender, EventArgs e) {
+    public class Global     {
+RequestDelegate _next = null;        protected void Application_Start(object sender, EventArgs e) {
             InitializeServiceLocator();
         }
 
@@ -58,5 +60,5 @@ namespace Northwind.Wcf.Web
         /// Private, static object used only for synchronization
         /// </summary>
         private static object lockObject = new object();
-    }
+publicGlobal(RequestDelegatenext){}    }
 }

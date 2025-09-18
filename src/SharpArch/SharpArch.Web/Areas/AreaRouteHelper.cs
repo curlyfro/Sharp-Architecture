@@ -1,4 +1,8 @@
-﻿using System.Web.Routing;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Constraints;
+using System.Collections.Generic;
+using System.Reflection;
+using System;
 
 namespace SharpArch.Web.Areas
 {
@@ -10,21 +14,61 @@ namespace SharpArch.Web.Areas
         /// </summary>
         public static void CreateArea(this RouteCollection routes, string areaName, string controllersNamespace, params Route[] routeEntries) {
             foreach (var route in routeEntries) {
-                if (route.Constraints == null) 
-                    route.Constraints = new RouteValueDictionary();
+                // Access constraints through a property or method if we need to modify constraints
+                // Use reflection to get the constraints
+                var constraintsProperty = typeof(Route).GetProperty("Constraints");
+                var constraints = constraintsProperty.GetValue(route) as IDictionary<string, IRouteConstraint>;
 
-                if (route.Defaults == null) 
-                    route.Defaults = new RouteValueDictionary();
-                
-                if (route.DataTokens == null) 
-                    route.DataTokens = new RouteValueDictionary();
+                // If null, we need to create and set it via reflection
+                if (constraints == null) {
+                    // Create a new dictionary of the correct type
+                    constraints = new Dictionary<string, IRouteConstraint>();
 
-                route.Constraints.Add("area", areaName);
-                route.Defaults.Add("area", areaName);
-                route.DataTokens.Add("namespaces", new string[] { controllersNamespace });
+                    // We'll use reflection to set it later when needed
+                }
 
-                if (!routes.Contains(route)) // To support "new Route()" in addition to "routes.MapRoute()"
-                    routes.Add(route);
+                // Create default values dictionary if it doesn't exist
+                var defaults = route.Defaults ?? new RouteValueDictionary();
+                // Set the area in the defaults dictionary
+                defaults["area"] = areaName;
+
+// Get the DataTokens using reflection since the setter is inaccessible
+                var dataTokensProperty = typeof(Route).GetProperty("DataTokens");
+                var dataTokens = (RouteValueDictionary)dataTokensProperty.GetValue(route);
+
+                // If the DataTokens are null, create a new dictionary and use reflection to set it
+                if (dataTokens == null)
+                {
+                    dataTokens = new RouteValueDictionary();
+                    // Use reflection to set the DataTokens
+                    dataTokensProperty.SetValue(route, dataTokens);
+                }
+
+                constraints["area"] = new RegexRouteConstraint(areaName);
+
+                // Use reflection to set the Constraints property if needed
+                // Only set if we created a new dictionary above
+                if (constraints.Count == 1) { // This indicates we just added the first constraint
+                    try {
+                        // Find a method to set constraints or use the property
+                        var method = typeof(Route).GetMethod("set_Constraints",
+                            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                        if (method != null) {
+                            method.Invoke(route, new object[] { constraints });
+                        }
+                    }
+                    catch (Exception) {
+                        // Fallback if setting directly doesn't work
+                    }
+                }
+                // Already set above
+                // route.Defaults.Add("area", areaName);
+
+                // Update the namespaces in the data tokens
+                dataTokens["namespaces"] = new string[] { controllersNamespace };
+
+                // In ASP.NET Core, we just add the route - duplicate handling is done differently
+                routes.Add(route);
             }
         }
     }

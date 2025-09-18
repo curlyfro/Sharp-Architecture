@@ -1,4 +1,4 @@
-﻿using System.ServiceModel;
+using CoreWCF;
 using SharpArch.Data.NHibernate;
 using NHibernate;
 using System;
@@ -32,7 +32,7 @@ namespace SharpArch.Wcf.NHibernate
 		private SessionInstanceExtension GetSessionInstanceExtension()
 		{
 			SessionInstanceExtension instance =
-				OperationContext.Current.InstanceContext.Extensions.Find<SessionInstanceExtension>();
+				OperationContext.Current.Extensions.Find<SessionInstanceExtension>();
 
 			if (instance == null)
 				throw new Exception("SessionInstanceExtension not found in current OperationContext");

@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Northwind.Wcf;
 using Northwind.Core;
 using SharpArch.Core.PersistenceSupport;
@@ -7,6 +7,8 @@ using System.Collections.Generic;
 using SharpArch.Testing;
 using Northwind.Wcf.Dtos;
 using SharpArch.Testing.NUnit;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Wcf
 {

@@ -1,8 +1,8 @@
-﻿using System.ServiceModel.Dispatcher;
-using System.ServiceModel.Description;
-using System.ServiceModel;
+using CoreWCF.Dispatcher;
+using CoreWCF.Description;
+using CoreWCF;
 using System.Collections.ObjectModel;
-using System.ServiceModel.Channels;
+using CoreWCF.Channels;
 
 namespace SharpArch.Wcf.NHibernate
 {
@@ -14,8 +14,9 @@ namespace SharpArch.Wcf.NHibernate
                 if (channelDispatcher != null) {
                     foreach (EndpointDispatcher endpointDispatcher in channelDispatcher.Endpoints) {
                         endpointDispatcher.DispatchRuntime.InstanceProvider = new ServiceLocatorInstanceProvider(serviceDescription.ServiceType);
-                        endpointDispatcher.DispatchRuntime.InstanceContextInitializers.Add(new InstanceCreationInitializer());
-                        endpointDispatcher.DispatchRuntime.MessageInspectors.Add(new DispatchMessageInspector());
+                        // InstanceContextInitializers is not available in CoreWCF
+                        // Initialization will need to be handled differently in CoreWCF
+                        endpointDispatcher.DispatchRuntime.MessageInspectors.Add((IDispatchMessageInspector)new DispatchMessageInspector());
                     }
                 }
             }

@@ -6,7 +6,6 @@ using SharpArch.Core.PersistenceSupport;
 using SharpArch.Testing;
 using SharpArch.Testing.NUnit;
 using System.Collections.Generic;
-using System.Web.Mvc;
 using Northwind.Core.Organization;
 using Northwind.Web.Controllers;
 using Northwind.Web.Controllers.Organization;
@@ -17,7 +16,11 @@ using CommonServiceLocator.WindsorAdapter;
 using Microsoft.Practices.ServiceLocation;
 using SharpArch.Core.DomainModel;
 using SharpArch.Core;
-using Tests.Northwind.Data.TestDoubles; 
+using Tests.Northwind.Data.TestDoubles;
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace Tests.Northwind.Web.Controllers.Organization
 {
@@ -45,12 +48,13 @@ namespace Tests.Northwind.Web.Controllers.Organization
         }
 
         /// <summary>
-        /// Add a couple of objects to the list within CreateEmployees and change the 
+        /// Add a couple of objects to the list within CreateEmployees and change the
         /// "ShouldEqual(0)" within this test to the respective number.
         /// </summary>
         [Test]
         public void CanListEmployees() {
-            ViewResult result = controller.Index().AssertViewRendered();
+            ViewResult result = controller.Index() as ViewResult;
+            ClassicAssert.NotNull(result);
 
             result.ViewData.Model.ShouldNotBeNull();
             (result.ViewData.Model as List<Employee>).Count.ShouldEqual(0);
@@ -58,17 +62,19 @@ namespace Tests.Northwind.Web.Controllers.Organization
 
         [Test]
         public void CanShowEmployee() {
-            ViewResult result = controller.Show(1).AssertViewRendered();
+            ViewResult result = controller.Show(1) as ViewResult;
+            ClassicAssert.NotNull(result);
 
 			result.ViewData.ShouldNotBeNull();
-			
+
             (result.ViewData.Model as Employee).Id.ShouldEqual(1);
         }
 
         [Test]
         public void CanInitEmployeeCreation() {
-            ViewResult result = controller.Create().AssertViewRendered();
-            
+            ViewResult result = controller.Create() as ViewResult;
+            ClassicAssert.NotNull(result);
+
             result.ViewData.Model.ShouldNotBeNull();
             result.ViewData.Model.ShouldBeOfType(typeof(EmployeesController.EmployeeFormViewModel));
             (result.ViewData.Model as EmployeesController.EmployeeFormViewModel).Employee.ShouldBeNull();
@@ -77,7 +83,8 @@ namespace Tests.Northwind.Web.Controllers.Organization
         [Test]
         public void CanEnsureEmployeeCreationIsValid() {
             Employee employeeFromForm = new Employee();
-            ViewResult result = controller.Create(employeeFromForm).AssertViewRendered();
+            ViewResult result = controller.Create(employeeFromForm) as ViewResult;
+            ClassicAssert.NotNull(result);
 
             result.ViewData.Model.ShouldNotBeNull();
             result.ViewData.Model.ShouldBeOfType(typeof(EmployeesController.EmployeeFormViewModel));
@@ -86,8 +93,10 @@ namespace Tests.Northwind.Web.Controllers.Organization
         [Test]
         public void CanCreateEmployee() {
             Employee employeeFromForm = MockEmployeeRepositoryFactory.CreateTransientEmployee();
-            RedirectToRouteResult redirectResult = controller.Create(employeeFromForm)
-                .AssertActionRedirect().ToAction("Index");
+            var result = controller.Create(employeeFromForm);
+            ClassicAssert.IsInstanceOf<RedirectToActionResult>(result);
+            var redirectResult = result as RedirectToActionResult;
+            ClassicAssert.AreEqual("Index", redirectResult.ActionName);
             controller.TempData[ControllerEnums.GlobalViewDataProperty.PageMessage.ToString()].ToString()
 				.ShouldContain("was successfully created");
         }
@@ -96,15 +105,18 @@ namespace Tests.Northwind.Web.Controllers.Organization
         public void CanUpdateEmployee() {
             Employee employeeFromForm = MockEmployeeRepositoryFactory.CreateTransientEmployee();
             EntityIdSetter.SetIdOf<int>(employeeFromForm, 1);
-            RedirectToRouteResult redirectResult = controller.Edit(employeeFromForm)
-                .AssertActionRedirect().ToAction("Index");
+            var result = controller.Edit(employeeFromForm);
+            ClassicAssert.IsInstanceOf<RedirectToActionResult>(result);
+            var redirectResult = result as RedirectToActionResult;
+            ClassicAssert.AreEqual("Index", redirectResult.ActionName);
             controller.TempData[ControllerEnums.GlobalViewDataProperty.PageMessage.ToString()].ToString()
 				.ShouldContain("was successfully updated");
         }
 
         [Test]
         public void CanInitEmployeeEdit() {
-            ViewResult result = controller.Edit(1).AssertViewRendered();
+            ViewResult result = controller.Edit(1) as ViewResult;
+            ClassicAssert.NotNull(result);
 
 			result.ViewData.Model.ShouldNotBeNull();
             result.ViewData.Model.ShouldBeOfType(typeof(EmployeesController.EmployeeFormViewModel));
@@ -113,9 +125,11 @@ namespace Tests.Northwind.Web.Controllers.Organization
 
         [Test]
         public void CanDeleteEmployee() {
-            RedirectToRouteResult redirectResult = controller.Delete(1)
-                .AssertActionRedirect().ToAction("Index");
-            
+            var result = controller.Delete(1);
+            ClassicAssert.IsInstanceOf<RedirectToActionResult>(result);
+            var redirectResult = result as RedirectToActionResult;
+            ClassicAssert.AreEqual("Index", redirectResult.ActionName);
+
             controller.TempData[ControllerEnums.GlobalViewDataProperty.PageMessage.ToString()].ToString()
 				.ShouldContain("was successfully deleted");
         }

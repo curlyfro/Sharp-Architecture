@@ -1,8 +1,9 @@
-﻿using System.Web.Mvc;
 using System.Text;
 using System.Web;
 using Newtonsoft.Json;
 using System;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace SharpArch.Web.JsonNet
 {
@@ -24,24 +25,29 @@ namespace SharpArch.Web.JsonNet
             ContentEncoding = encoding;
         }
 
-        public override void ExecuteResult(ControllerContext context) {
+        public override void ExecuteResult(ActionContext context) {
             if (context == null)
                 throw new ArgumentNullException("context");
 
-            HttpResponseBase response = context.HttpContext.Response;
+            var response = context.HttpContext.Response;
 
             response.ContentType = !string.IsNullOrEmpty(ContentType)
               ? ContentType
               : "application/json";
 
             if (ContentEncoding != null)
-                response.ContentEncoding = ContentEncoding;
+                response.Headers["Content-Encoding"] = ContentEncoding.WebName;
 
             if (Data != null) {
-                JsonTextWriter writer = new JsonTextWriter(response.Output) { Formatting = Formatting };
-                JsonSerializer serializer = JsonSerializer.Create(SerializerSettings);
-                serializer.Serialize(writer, Data);
-                writer.Flush();
+using (var writer = new System.IO.StreamWriter(response.Body))
+                {
+using (var jsonWriter = new JsonTextWriter(writer) { Formatting = Formatting })
+                    {
+                        JsonSerializer serializer = JsonSerializer.Create(SerializerSettings);
+                        serializer.Serialize(jsonWriter, Data);
+                        jsonWriter.Flush();
+                    }
+                }
             }
         }
 

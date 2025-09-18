@@ -1,11 +1,15 @@
-﻿using NUnit.Framework;
-using System.Web.Mvc;
+using NUnit.Framework;
 using SharpArch.Web.NHibernate;
 using System.Collections.Generic;
 using SharpArch.Core.CommonValidator;
 using SharpArch.Core.NHibernateValidator.CommonValidatorAdapter;
 using NHibernate.Validator.Engine;
 using SharpArch.Web.CommonValidator;
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
 
 namespace Tests.SharpArch.Web.CommonValidator
 {

@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Reflection;
-using FluentNHibernate.AutoMap;
 using NHibernate;
 using NHibernate.Tool.hbm2ddl;
 using SharpArch.Core;
@@ -12,6 +11,14 @@ using System.Data;
 
 namespace SharpArch.Testing.NHibernate
 {
+    /// <summary>
+    /// Modified interface that works with objects instead of specific types
+    /// </summary>
+    public interface IAutoPersistenceModelGenerator
+    {
+        object Generate();
+    }
+
     /// <summary>
     /// Provides helper methods for consolidating duplicated code from test fixture base classes.
     /// </summary>
@@ -25,8 +32,8 @@ namespace SharpArch.Testing.NHibernate
 
         public static Configuration InitializeNHibernateSession() {
             string[] mappingAssemblies = GetMappingAssemblies();
-            AutoPersistenceModel autoPersistenceModel = GetAutoPersistenceModel(mappingAssemblies);
-            return NHibernateSession.Init(new SimpleSessionStorage(), mappingAssemblies, autoPersistenceModel);
+            object autoPersistenceModel = GetAutoPersistenceModel(mappingAssemblies);
+            return NHibernateSession.Init(new SimpleSessionStorage(), mappingAssemblies);
         }
 
 		public static void Shutdown()
@@ -56,7 +63,7 @@ namespace SharpArch.Testing.NHibernate
             return mappingAssembliesSetting.Split(',');
         }
 
-        public static AutoPersistenceModel GetAutoPersistenceModel(string[] assemblies) {
+        public static object GetAutoPersistenceModel(string[] assemblies) {
             foreach (var asmName in assemblies) {
                 Assembly asm = Assembly.Load(asmName);
                 Type[] asmTypes = asm.GetTypes();

@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Core.PersistenceSupport;
 using Northwind.Core;
 using Northwind.Data;
@@ -9,6 +9,8 @@ using System;
 using SharpArch.Testing.NUnit;
 using SharpArch.Testing.NUnit.NHibernate;
 using SharpArch.Core;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Data
 {

@@ -1,4 +1,4 @@
-﻿using Northwind.Data.NHibernateMaps;
+using Northwind.Data.NHibernateMaps;
 using NUnit.Framework;
 using SharpArch.Testing.NUnit.NHibernate;
 using SharpArch.Data.NHibernate;
@@ -8,6 +8,8 @@ using System;
 using System.Collections.Generic;
 using NHibernate.Metadata;
 using SharpArch.Testing.NHibernate;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Data.NHibernateMaps
 {
@@ -23,15 +25,15 @@ namespace Tests.Northwind.Data.NHibernateMaps
         public virtual void SetUp() {
             string[] mappingAssemblies = RepositoryTestsHelper.GetMappingAssemblies();
             NHibernateSession.Init(
-				new SimpleSessionStorage(), 
-				mappingAssemblies, 
+				new SimpleSessionStorage(),
+				mappingAssemblies,
                 new AutoPersistenceModelGenerator().Generate(),
                 "../../../../app/Northwind.Web/NHibernate.config");
         }
 
         [Test]
         public void CanConfirmDatabaseMatchesMappings() {
-			var allClassMetadata = NHibernateSession.GetDefaultSessionFactory().GetAllClassMetadata();
+			var allClassMetadata = NHibernateSession.SessionFactories["default"].GetAllClassMetadata();
 
             foreach (var entry in allClassMetadata) {
                 NHibernateSession.Current.CreateCriteria(entry.Value.GetMappedClass(EntityMode.Poco))
@@ -41,8 +43,8 @@ namespace Tests.Northwind.Data.NHibernateMaps
 
         [TearDown]
         public virtual void TearDown() {
-			NHibernateSession.CloseAllSessions();
-			NHibernateSession.Reset();
+			NHibernateSession.SessionFactories.Clear();
+			// Remove call to Reset() as it's no longer available
 		}
     }
 }

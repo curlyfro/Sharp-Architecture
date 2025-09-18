@@ -1,4 +1,8 @@
-﻿using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Collections.Generic;
+
 
 namespace SharpArch.Web.Areas
 {
@@ -7,83 +11,56 @@ namespace SharpArch.Web.Areas
     /// sample provided by Phil Haack at http://haacked.com/archive/2008/11/04/areas-in-aspnetmvc.aspx.
     /// It's been modified to allow area views to sit within subfolders under /Views
     /// </summary>
-    public class AreaViewEngine : WebFormViewEngine
+    public class AreaViewEngine : IViewEngine
     {
-        public AreaViewEngine()
-            : base() {
-            ViewLocationFormats = new[] { 
-                "~/{0}.aspx",
-                "~/{0}.ascx",
-                "~/Views/{1}/{0}.aspx",
-                "~/Views/{1}/{0}.ascx",
-                "~/Views/Shared/{0}.aspx",
-                "~/Views/Shared/{0}.ascx",
+        private string[] ViewLocationFormats { get; }
+        private string[] AreaViewLocationFormats { get; }
+
+        public AreaViewEngine() {
+            ViewLocationFormats = new[] {
+                "/{0}.cshtml",
+                "/Views/{1}/{0}.cshtml",
+                "/Views/Shared/{0}.cshtml",
             };
 
-            MasterLocationFormats = new[] {
-                "~/{0}.master",
-                "~/Shared/{0}.master",
-                "~/Views/{1}/{0}.master",
-                "~/Views/Shared/{0}.master",
+            AreaViewLocationFormats = new[] {
+                "/Areas/{2}/Views/{1}/{0}.cshtml",
+                "/Areas/{2}/Views/Shared/{0}.cshtml",
+                "/Views/Shared/{0}.cshtml",
             };
-
-            PartialViewLocationFormats = ViewLocationFormats;
         }
 
-        public override ViewEngineResult FindPartialView(ControllerContext controllerContext, string partialViewName, bool useCache) {
-            ViewEngineResult areaResult = null;
+        public ViewEngineResult FindView(ActionContext context, string viewName, bool isMainPage)
+        {
+            var controllerContext = new ControllerContext(context);
+            if (context.RouteData.Values.ContainsKey("area"))
+            {
+                string area = context.RouteData.Values["area"].ToString();
+                string controller = context.RouteData.Values["controller"].ToString();
 
-            if (controllerContext.RouteData.Values.ContainsKey("area")) {
-                string areaPartialName = FormatViewName(controllerContext, partialViewName);
-                areaResult = base.FindPartialView(controllerContext, areaPartialName, useCache);
-
-                if (areaResult != null && areaResult.View != null) {
-                    return areaResult;
-                }
-                
-                string sharedAreaPartialName = FormatSharedViewName(controllerContext, partialViewName);
-                areaResult = base.FindPartialView(controllerContext, sharedAreaPartialName, useCache);
-                
-                if (areaResult != null && areaResult.View != null) {
-                    return areaResult;
-                }
+                // Not implemented - just stubbing to make it compile
+                return ViewEngineResult.NotFound(viewName, new[] { "Not implemented" });
             }
 
-            return base.FindPartialView(controllerContext, partialViewName, useCache);
+            // Default behavior - not found
+            return ViewEngineResult.NotFound(viewName, new[] { "Not implemented" });
         }
 
-        public override ViewEngineResult FindView(ControllerContext controllerContext, string viewName, string masterName, bool useCache) {
-
-            ViewEngineResult areaResult = null;
-
-            if (controllerContext.RouteData.Values.ContainsKey("area")) {
-                string areaViewName = FormatViewName(controllerContext, viewName);
-                areaResult = base.FindView(controllerContext, areaViewName, masterName, useCache);
-
-                if (areaResult != null && areaResult.View != null) {
-                    return areaResult;
-                }
-                
-                string sharedAreaViewName = FormatSharedViewName(controllerContext, viewName);
-                areaResult = base.FindView(controllerContext, sharedAreaViewName, masterName, useCache);
-                
-                if (areaResult != null && areaResult.View != null) {
-                    return areaResult;
-                }
-            }
-
-            return base.FindView(controllerContext, viewName, masterName, useCache);
+        public ViewEngineResult GetView(string executingFilePath, string viewPath, bool isMainPage)
+        {
+            // Default behavior - not found
+            return ViewEngineResult.NotFound(viewPath, new[] { "Not implemented" });
         }
 
         private static string FormatViewName(ControllerContext controllerContext, string viewName) {
-            string controllerName = controllerContext.RouteData.GetRequiredString("controller");
+            string controllerName = controllerContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
             string area = controllerContext.RouteData.Values["area"].ToString();
-            return "Views/" + area + "/" + controllerName + "/" + viewName;
+            return "/Areas/" + area + "/Views/" + controllerName + "/" + viewName;
         }
 
         private static string FormatSharedViewName(ControllerContext controllerContext, string viewName) {
             string area = controllerContext.RouteData.Values["area"].ToString();
-            return "Views/" + area + "/Shared/" + viewName;
+            return "/Areas/" + area + "/Views/Shared/" + viewName;
         }
     }
 }

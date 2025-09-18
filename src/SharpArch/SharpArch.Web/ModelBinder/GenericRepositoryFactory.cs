@@ -1,6 +1,6 @@
-﻿using SharpArch.Core.PersistenceSupport;
+using SharpArch.Core.PersistenceSupport;
 using System;
-using Microsoft.Practices.ServiceLocation;
+using CommonServiceLocator;
 
 namespace SharpArch.Web.ModelBinder
 {

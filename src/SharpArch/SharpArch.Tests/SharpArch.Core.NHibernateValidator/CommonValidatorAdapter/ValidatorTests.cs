@@ -1,9 +1,11 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Core.NHibernateValidator.CommonValidatorAdapter;
 using NHibernate.Validator.Constraints;
 using SharpArch.Core.CommonValidator;
 using System.Collections.Generic;
 using System.Linq;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.SharpArch.Core.NHibernateValidator.CommonValidatorAdapter
 {

@@ -1,10 +1,12 @@
-﻿using Northwind.Core.DataInterfaces;
+using Northwind.Core.DataInterfaces;
 using NUnit.Framework;
 using Northwind.Core;
 using Rhino.Mocks;
 using System.Collections.Generic;
 using Northwind.ApplicationServices;
 using SharpArch.Testing.NUnit;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.ApplicationServices
 {

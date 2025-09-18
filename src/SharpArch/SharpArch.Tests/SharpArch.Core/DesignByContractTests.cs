@@ -1,6 +1,8 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Core;
 using System;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.SharpArch.Core
 {
@@ -9,7 +11,7 @@ namespace Tests.SharpArch.Core
     {
         [Test]
         public void CanGetPastPreconditionAndPostCondition() {
-            Assert.AreEqual("20%", ConvertToPercentage(.2m));
+            ClassicAssert.AreEqual("20%", ConvertToPercentage(.2m));
         }
 
         [Test]

@@ -1,13 +1,15 @@
-﻿using System.Web.Mvc;
 using Northwind.Core;
 using System.Collections.Generic;
 using Northwind.Core.DataInterfaces;
 using SharpArch.Web.NHibernate;
 using SharpArch.Core;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+
 
 namespace Northwind.Web.Controllers
 {
-    [HandleError]
+    [ApiController]
     public class CustomersController : Controller
     {
         public CustomersController(ICustomerRepository customerRepository) {
@@ -26,11 +28,11 @@ namespace Northwind.Web.Controllers
         }
 
         /// <summary>
-        /// An example of creating an object with an assigned ID.  Because this uses a declarative 
+        /// An example of creating an object with an assigned ID.  Because this uses a declarative
         /// transaction, everything within this method is wrapped within a single transaction.
-        /// 
+        ///
         /// I'd like to be perfectly clear that I think assigned IDs are almost always a terrible
-        /// idea; this is a major complaint I have with the Northwind database.  With that said, 
+        /// idea; this is a major complaint I have with the Northwind database.  With that said,
         /// some legacy databases require such techniques.
         /// </summary>
         [Transaction]

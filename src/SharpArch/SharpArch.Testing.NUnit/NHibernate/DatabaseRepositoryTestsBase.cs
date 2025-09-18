@@ -1,6 +1,8 @@
-﻿using SharpArch.Data.NHibernate;
+using SharpArch.Data.NHibernate;
 using NUnit.Framework;
 using SharpArch.Testing.NHibernate;
+using NUnit.Framework.Legacy;
+
 
 namespace SharpArch.Testing.NUnit.NHibernate
 {

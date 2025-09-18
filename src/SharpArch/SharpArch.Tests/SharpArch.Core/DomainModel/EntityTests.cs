@@ -1,7 +1,9 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Core.DomainModel;
 using SharpArch.Testing;
 using System.Collections.Generic;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.SharpArch.Core.DomainModel
 {
@@ -145,10 +147,10 @@ namespace Tests.SharpArch.Core.DomainModel
             object1.Age = 13;
             object1.Name = "Foo";
 
-            Assert.AreEqual(initialHash, object1.GetHashCode());
+            ClassicAssert.AreEqual(initialHash, object1.GetHashCode());
 
             object1.Age = 14;
-            Assert.AreEqual(initialHash, object1.GetHashCode());
+            ClassicAssert.AreEqual(initialHash, object1.GetHashCode());
         }
 
         [Test]
@@ -160,10 +162,10 @@ namespace Tests.SharpArch.Core.DomainModel
             object1.Age = 13;
             object1.Name = "Foo";
 
-            Assert.AreEqual(initialHash, object1.GetHashCode());
+            ClassicAssert.AreEqual(initialHash, object1.GetHashCode());
 
             object1.Age = 14;
-            Assert.AreEqual(initialHash, object1.GetHashCode());
+            ClassicAssert.AreEqual(initialHash, object1.GetHashCode());
         }
 
         [Test]
@@ -261,14 +263,14 @@ namespace Tests.SharpArch.Core.DomainModel
             ObjectWithComplexProperties object1 = new ObjectWithComplexProperties();
             ObjectWithComplexProperties object2 = new ObjectWithComplexProperties();
 
-            Assert.AreEqual(object1, object2);
+            ClassicAssert.AreEqual(object1, object2);
 
             object1.Address = new AddressBeingDomainSignatureComparble() {
                 Address1 = "123 Smith Ln.",
                 Address2 = "Suite 201",
                 ZipCode = 12345
             };
-            Assert.AreNotEqual(object1, object2);
+            ClassicAssert.AreNotEqual(object1, object2);
 
             // Set the address of the 2nd to be different to the address of the first
             object2.Address = new AddressBeingDomainSignatureComparble() {
@@ -278,16 +280,16 @@ namespace Tests.SharpArch.Core.DomainModel
                 Address2 = "Suite 402",
                 ZipCode = 98765
             };
-            Assert.AreNotEqual(object1, object2);
+            ClassicAssert.AreNotEqual(object1, object2);
 
             // Set the address of the 2nd to be the same as the first
             object2.Address.ZipCode = 12345;
-            Assert.AreEqual(object1, object2);
+            ClassicAssert.AreEqual(object1, object2);
 
             object1.Phone = new PhoneBeingNotDomainObject() {
                 PhoneNumber = "(555) 555-5555"
             };
-            Assert.AreNotEqual(object1, object2);
+            ClassicAssert.AreNotEqual(object1, object2);
 
             // IMPORTANT: Note that even though the phone number below has the same value as the 
             // phone number on object1, they're not domain signature comparable; therefore, the
@@ -295,7 +297,7 @@ namespace Tests.SharpArch.Core.DomainModel
             object2.Phone = new PhoneBeingNotDomainObject() {
                 PhoneNumber = "(555) 555-5555"
             };
-            Assert.AreNotEqual(object1, object2);
+            ClassicAssert.AreNotEqual(object1, object2);
 
             // Observe as we replace the object1.Phone with an object that isn't domain-signature
             // comparable, but DOES have an overridden Equals which will return true if the phone
@@ -303,7 +305,7 @@ namespace Tests.SharpArch.Core.DomainModel
             object1.Phone = new PhoneBeingNotDomainObjectButWithOverriddenEquals() {
                 PhoneNumber = "(555) 555-5555"
             };
-            Assert.AreEqual(object1, object2);
+            ClassicAssert.AreEqual(object1, object2);
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using System;
 using SharpArch.Core.CommonValidator;
 using SharpArch.Core;
@@ -6,6 +6,8 @@ using Castle.Windsor;
 using Microsoft.Practices.ServiceLocation;
 using CommonServiceLocator.WindsorAdapter;
 using SharpArch.Core.NHibernateValidator.CommonValidatorAdapter;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.SharpArch.Core
 {

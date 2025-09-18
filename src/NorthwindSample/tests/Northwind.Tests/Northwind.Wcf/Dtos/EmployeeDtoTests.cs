@@ -1,8 +1,10 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Northwind.Core.Organization;
 using Northwind.Wcf.Dtos;
 using SharpArch.Testing;
 using SharpArch.Testing.NUnit;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Wcf.Dtos
 {

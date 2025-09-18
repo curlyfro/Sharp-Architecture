@@ -1,6 +1,8 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Web.JsonNet;
 using System.Text;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.SharpArch.Web.JsonNet
 {

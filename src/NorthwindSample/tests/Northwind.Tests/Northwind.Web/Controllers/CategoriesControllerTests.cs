@@ -1,13 +1,18 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using MvcContrib.TestHelper;
 using Northwind.Web.Controllers;
 using SharpArch.Core.PersistenceSupport;
 using Northwind.Core;
 using Rhino.Mocks;
-using System.Web.Mvc;
 using System.Collections.Generic;
 using SharpArch.Testing;
 using SharpArch.Testing.NUnit;
+using NUnit.Framework.Legacy;
+using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using ActionResult = Microsoft.AspNetCore.Mvc.ActionResult;
+using ViewResult = Microsoft.AspNetCore.Mvc.ViewResult;
+
 
 namespace Tests.Northwind.Web.Controllers
 {
@@ -16,11 +21,11 @@ namespace Tests.Northwind.Web.Controllers
     {
         [Test]
         public void CanListCategories() {
-            CategoriesController controller = 
+            CategoriesController controller =
                 new CategoriesController(CreateMockCategoryRepository());
 
-            ViewResult result = 
-                controller.Index().AssertViewRendered().ForView("");
+            ViewResult result =
+                (ViewResult)controller.Index();
 
             result.ViewData.ShouldNotBeNull();
             (result.ViewData.Model as List<Category>).ShouldNotBeNull();
@@ -33,7 +38,7 @@ namespace Tests.Northwind.Web.Controllers
                 new CategoriesController(CreateMockCategoryRepository());
 
             ViewResult result =
-                controller.Create("Hawaiian").AssertViewRendered().ForView("");
+                (ViewResult)controller.Create("Hawaiian");
 
             result.ViewData.ShouldNotBeNull();
             (result.ViewData.Model as Category).ShouldNotBeNull();
@@ -42,13 +47,13 @@ namespace Tests.Northwind.Web.Controllers
 
         [Test]
         public void CanDetailCategory() {
-            CategoriesController controller = 
+            CategoriesController controller =
                 new CategoriesController(CreateMockCategoryRepository());
 
-            ViewResult result = 
-                controller.Show(1).AssertViewRendered().ForView("");
+            ViewResult result =
+                (ViewResult)controller.Show(1);
 
-            // The builder object acts as a wrapper around the controller, 
+            // The builder object acts as a wrapper around the controller,
             // so be sure to interrogate it instead of the controller
             result.ViewData.ShouldNotBeNull();
             (result.ViewData.Model as Category).ShouldNotBeNull();

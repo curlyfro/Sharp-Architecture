@@ -1,36 +1,68 @@
-﻿using System.Web.Mvc;
 using System.Globalization;
 using System;
 using SharpArch.Core;
 using System.Linq;
 using System.ComponentModel;
 using SharpArch.Core.PersistenceSupport;
-using Microsoft.Practices.ServiceLocation;
 using System.Reflection;
 using SharpArch.Core.DomainModel;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.Extensions.Primitives;
+
 
 namespace SharpArch.Web.ModelBinder
 {
-    internal class EntityValueProviderResult : ValueProviderResult
+    internal class EntityValueProviderResult
     {
+        private readonly ValueProviderResult _valueProviderResult;
+        private readonly Type _propertyType;
+
         public EntityValueProviderResult(ValueProviderResult result, Type propertyType)
-            : this(result.RawValue, result.AttemptedValue, result.Culture, propertyType) {
+        {
+            Check.Require(propertyType != null, "propertyType may not be null");
+            _valueProviderResult = result;
+            _propertyType = propertyType;
         }
 
         public EntityValueProviderResult(object rawValue, string attemptedValue, CultureInfo culture, Type propertyType)
-            : base(rawValue, attemptedValue, culture) {
+        {
             Check.Require(propertyType != null, "propertyType may not be null");
 
-            this.propertyType = propertyType;
+            // Convert the raw value to StringValues for ASP.NET Core
+            StringValues stringValues;
+            if (rawValue is string[] strArray)
+            {
+                stringValues = new StringValues(strArray);
+            }
+            else
+            {
+                stringValues = new StringValues(attemptedValue);
+            }
+
+            _valueProviderResult = new ValueProviderResult(stringValues, culture);
+            _propertyType = propertyType;
         }
 
-        public override object ConvertTo(Type type, CultureInfo culture) {
+        public object RawValue
+        {
+            get
+            {
+                return _valueProviderResult.Values.ToArray();
+            }
+        }
+
+        public string AttemptedValue => _valueProviderResult.FirstValue;
+        public CultureInfo Culture => _valueProviderResult.Culture;
+
+        public object ConvertTo(Type type, CultureInfo culture) {
             Check.Require(type != null, "type may not be null");
-            Check.Require(RawValue as string[] != null && (RawValue as string[]).Length == 1,
+            string[] rawValueAsStringArray = RawValue as string[];
+            Check.Require(rawValueAsStringArray != null && rawValueAsStringArray.Length == 1,
                 "The EntityValueProviderResult can only work with a RawValue of type string[1]; the RawValue was " +
                 (RawValue != null ? RawValue.ToString() : "null"));
 
-            Type entityInterfaceType = propertyType.GetInterfaces()
+            Type entityInterfaceType = _propertyType.GetInterfaces()
                 .First(interfaceType => interfaceType.IsGenericType
                     && interfaceType.GetGenericTypeDefinition() == typeof(IEntityWithTypedId<>));
 
@@ -56,12 +88,12 @@ namespace SharpArch.Web.ModelBinder
         }
 
         private object GetEntityFor(object typedId, Type idType) {
-            object entityRepository = GenericRepositoryFactory.CreateEntityRepositoryFor(propertyType, idType);
+            object entityRepository = GenericRepositoryFactory.CreateEntityRepositoryFor(_propertyType, idType);
 
             return entityRepository.GetType()
                 .InvokeMember("Get", BindingFlags.InvokeMethod, null, entityRepository, new[] { typedId });
         }
 
-        private Type propertyType;
+
     }
 }

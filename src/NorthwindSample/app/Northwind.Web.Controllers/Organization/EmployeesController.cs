@@ -1,4 +1,3 @@
-using System.Web.Mvc;
 using Northwind.Core.Organization;
 using SharpArch.Core.PersistenceSupport;
 using SharpArch.Core.DomainModel;
@@ -11,15 +10,20 @@ using SharpArch.Web.CommonValidator;
 using SharpArch.Core;
 using Northwind.Core;
 using System.Linq;
+using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Filters;
+
 
 namespace Northwind.Web.Controllers.Organization
 {
-    [HandleError]
+    [TypeFilter(typeof(ExceptionFilterAttribute))]
     public class EmployeesController : Controller
     {
-        /// <param name="territoriesRepository">This service dependency will be used by the controller 
+        /// <param name="territoriesRepository">This service dependency will be used by the controller
         /// to populate the view model with a listing of all the available territories to select from.
-        /// Instead of passing this to the controller, the repository could instead be used by an 
+        /// Instead of passing this to the controller, the repository could instead be used by an
         /// application service, which would be injected into this controller, to populate the view
         /// model.</param>
         public EmployeesController(IRepository<Employee> employeeRepository, IRepository<Territory> territoriesRepository) {
@@ -55,12 +59,12 @@ namespace Northwind.Web.Controllers.Organization
 
         [ValidateAntiForgeryToken]      // Helps avoid CSRF attacks
         [Transaction]                   // Wraps a transaction around the action
-        [AcceptVerbs(HttpVerbs.Post)]   // Limits the method to only accept post requests
+        [HttpPost]                      // Limits the method to only accept post requests
         public ActionResult Create(Employee employee) {
             if (ViewData.ModelState.IsValid && employee.IsValid()) {
                 employeeRepository.SaveOrUpdate(employee);
 
-                TempData[ControllerEnums.GlobalViewDataProperty.PageMessage.ToString()] = 
+                TempData[ControllerEnums.GlobalViewDataProperty.PageMessage.ToString()] =
 					"The employee was successfully created.";
                 return RedirectToAction("Index");
             }
@@ -81,18 +85,18 @@ namespace Northwind.Web.Controllers.Organization
         }
 
         /// <summary>
-        /// Accepts the form submission to update an existing item. This uses 
+        /// Accepts the form submission to update an existing item. This uses
         /// <see cref="SharpModelBinder" /> to bind the model from the form.
         /// </summary>
         [ValidateAntiForgeryToken]
         [Transaction]
-        [AcceptVerbs(HttpVerbs.Post)]
+        [HttpPost]
         public ActionResult Edit(Employee employee) {
             Employee employeeToUpdate = employeeRepository.Get(employee.Id);
             TransferFormValuesTo(employeeToUpdate, employee);
 
             if (ViewData.ModelState.IsValid && employee.IsValid()) {
-                TempData[ControllerEnums.GlobalViewDataProperty.PageMessage.ToString()] = 
+                TempData[ControllerEnums.GlobalViewDataProperty.PageMessage.ToString()] =
 					"The employee was successfully updated.";
                 return RedirectToAction("Index");
             }
@@ -124,7 +128,7 @@ namespace Northwind.Web.Controllers.Organization
         /// </summary>
         [ValidateAntiForgeryToken]
         [Transaction]
-        [AcceptVerbs(HttpVerbs.Post)]
+        [HttpPost]
         public ActionResult Delete(int id) {
             string resultMessage = "The employee was successfully deleted.";
             Employee employeeToDelete = employeeRepository.Get(id);
@@ -157,17 +161,17 @@ namespace Northwind.Web.Controllers.Organization
             private EmployeeFormViewModel() { }
 
 			/// <summary>
-			/// Creation method for creating the view model. Services may be passed to the creation 
+			/// Creation method for creating the view model. Services may be passed to the creation
 			/// method to instantiate items such as lists for drop down boxes.
 			/// </summary>
-            /// <param name="territoriesRepository">Service needed to get all the territories that 
+            /// <param name="territoriesRepository">Service needed to get all the territories that
             /// are available for association with the employee.</param>
             public static EmployeeFormViewModel CreateEmployeeFormViewModel(IRepository<Territory> territoriesRepository) {
                 EmployeeFormViewModel viewModel = new EmployeeFormViewModel();
 
                 viewModel.AvailableTerritories =
                     territoriesRepository.GetAll().OrderBy(territory => territory.Description).ToList();
-                
+
                 return viewModel;
             }
 

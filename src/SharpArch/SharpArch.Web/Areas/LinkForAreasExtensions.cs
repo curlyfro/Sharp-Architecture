@@ -1,12 +1,14 @@
-﻿using System.Web.Mvc;
 using System.Linq.Expressions;
 using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text;
-using System.Web.Mvc.Html;
-using System.Web.Routing;
-using Microsoft.Web.Mvc.Internal;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using System.Reflection;
+
 
 namespace SharpArch.Web.Areas
 {
@@ -32,9 +34,9 @@ namespace SharpArch.Web.Areas
             string arguments = GetQueryStringArguments(helper, action, linkText);
 
             return string.Format(linkTemplate,
-                helper.ViewContext.HttpContext.Request.ApplicationPath == "/" 
-                    ? helper.ViewContext.HttpContext.Request.ApplicationPath
-                    : helper.ViewContext.HttpContext.Request.ApplicationPath + "/",
+                helper.ViewContext.HttpContext.Request.PathBase.Value == "/"
+                    ? helper.ViewContext.HttpContext.Request.PathBase.Value
+                    : helper.ViewContext.HttpContext.Request.PathBase.Value + "/",
                 !string.IsNullOrEmpty(areaUrl)
                     ? (areaUrl + "/" + controllerUrlName)
                     : controllerUrlName,
@@ -54,8 +56,8 @@ namespace SharpArch.Web.Areas
         }
 
         private static string GetQueryStringArguments<TController>(HtmlHelper helper, Expression<Action<TController>> action, string linkText) where TController : Controller {
-            RouteValueDictionary routingValues = ExpressionHelper.GetRouteValuesFromExpression(action);
-            string routeLinkFromMvc = helper.RouteLink(linkText, routingValues);
+            RouteValueDictionary routingValues = GetRouteValuesFromExpression(action);
+            string routeLinkFromMvc = helper.RouteLink(linkText, routingValues).ToString();
 
             string routePortion = GetRoutePortionFrom(routeLinkFromMvc);
 
@@ -83,7 +85,7 @@ namespace SharpArch.Web.Areas
         }
 
         /// <summary>
-        /// Translates the namespace of a controller into an area URL taking into account that the 
+        /// Translates the namespace of a controller into an area URL taking into account that the
         /// controller's assembly name should not be included as part of the URL
         /// </summary>
         private static string ConvertNamespaceIntoAreaUrl(Type controllerType) {
@@ -110,5 +112,56 @@ namespace SharpArch.Web.Areas
         /// Length of the string ".dll"
         /// </summary>
         private const int LENGTH_OF_DOT_DLL = 4;
+
+        /// <summary>
+        /// Gets route values from an expression
+        /// </summary>
+        private static RouteValueDictionary GetRouteValuesFromExpression<TController>(Expression<Action<TController>> action) where TController : Controller
+        {
+            var routeValues = new RouteValueDictionary();
+
+            // Get the controller name
+            string controllerName = typeof(TController).Name;
+            if (controllerName.EndsWith("Controller"))
+                controllerName = controllerName.Substring(0, controllerName.Length - "Controller".Length);
+
+            routeValues["controller"] = controllerName;
+
+            // Get the action name
+            var methodCall = action.Body as MethodCallExpression;
+            if (methodCall != null)
+            {
+                routeValues["action"] = methodCall.Method.Name;
+
+                // Get parameter values
+                var parameters = methodCall.Method.GetParameters();
+                for (int i = 0; i < parameters.Length; i++)
+                {
+                    var param = parameters[i];
+                    var arg = methodCall.Arguments[i];
+                    object value = null;
+
+                    // Handle constants
+                    if (arg is ConstantExpression constantExpr)
+                    {
+                        value = constantExpr.Value;
+                    }
+                    // Handle member access like properties or fields
+                    else if (arg is MemberExpression memberExpr)
+                    {
+                        // Compile and execute the expression to get the value
+                        var lambda = Expression.Lambda(memberExpr);
+                        value = lambda.Compile().DynamicInvoke();
+                    }
+
+                    if (value != null)
+                    {
+                        routeValues[param.Name] = value;
+                    }
+                }
+            }
+
+            return routeValues;
+        }
     }
 }

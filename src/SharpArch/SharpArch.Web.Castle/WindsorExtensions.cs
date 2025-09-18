@@ -1,10 +1,11 @@
-﻿using Castle.MicroKernel.Registration;
+using Castle.MicroKernel.Registration;
 using System;
 using System.Linq;
 using Castle.Windsor;
 using System.Reflection;
-using System.Web.Mvc;
 using Castle.Core;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace SharpArch.Web.Castle
 {

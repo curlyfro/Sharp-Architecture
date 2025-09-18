@@ -1,8 +1,10 @@
-﻿using System.Web.Mvc;
 using SharpArch.Core;
 using System;
 using System.Collections.Generic;
 using SharpArch.Core.CommonValidator;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
 
 namespace SharpArch.Web.CommonValidator
 {
@@ -14,17 +16,17 @@ namespace SharpArch.Web.CommonValidator
 
             return TransferValidationMessagesTo(null, modelStateDictionary, validationResults);
         }
-    
+
         /// <summary>
-        /// This acts as a more "manual" alternative to moving validation errors to the 
-        /// <see cref="ModelStateDictionary" /> if you care to bypass the use of 
+        /// This acts as a more "manual" alternative to moving validation errors to the
+        /// <see cref="ModelStateDictionary" /> if you care to bypass the use of
         /// <see cref="ValidatableModelBinder" />.  This typically wouldn't be used in conjunction
         /// with <see cref="ValidatableModelBinder" /> but as an alternative to it.
         /// </summary>
         /// <param name="keyBase">If supplied, will be used as the model state prefix
         /// instead of the class name</param>
         public static ModelStateDictionary TransferValidationMessagesTo(
-            string keyBase, ModelStateDictionary modelStateDictionary, 
+            string keyBase, ModelStateDictionary modelStateDictionary,
             IEnumerable<IValidationResult> validationResults) {
 
             Check.Require(modelStateDictionary != null, "modelStateDictionary may not be null");
@@ -40,7 +42,7 @@ namespace SharpArch.Web.CommonValidator
                         : "");
 
                 modelStateDictionary.AddModelError(key, validationResult.Message);
-                modelStateDictionary.SetModelValue(key, new ValueProviderResult(null, null, null));
+                modelStateDictionary.SetModelValue(key, ValueProviderResult.None);
             }
 
             return modelStateDictionary;

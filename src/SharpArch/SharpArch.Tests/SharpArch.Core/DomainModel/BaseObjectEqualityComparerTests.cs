@@ -1,9 +1,11 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SharpArch.Core.DomainModel;
 using System.Reflection;
 using System.Collections.Generic;
 using SharpArch.Testing;
 using System.Linq;
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.SharpArch.Core.DomainModel
 {
@@ -125,9 +127,9 @@ namespace Tests.SharpArch.Core.DomainModel
             Assert.That(objects1.Intersect(objects2,
                 new BaseObjectEqualityComparer<ConcreteEntityWithDomainSignatureProperties>()).Count(),
                 Is.EqualTo(1));
-            Assert.AreEqual(objects1.Intersect(objects2,
+            ClassicAssert.AreEqual(objects1.Intersect(objects2,
                 new BaseObjectEqualityComparer<ConcreteEntityWithDomainSignatureProperties>()).First(), object1);
-            Assert.AreEqual(objects1.Intersect(objects2,
+            ClassicAssert.AreEqual(objects1.Intersect(objects2,
                 new BaseObjectEqualityComparer<ConcreteEntityWithDomainSignatureProperties>()).First(), object3);
         }
 

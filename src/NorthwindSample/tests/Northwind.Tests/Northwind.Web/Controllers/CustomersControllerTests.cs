@@ -1,5 +1,4 @@
-﻿using Northwind.Web.Controllers;
-using System.Web.Mvc;
+using Northwind.Web.Controllers;
 using System.Collections.Generic;
 using NUnit.Framework;
 using MvcContrib.TestHelper;
@@ -8,6 +7,10 @@ using Rhino.Mocks;
 using Northwind.Core.DataInterfaces;
 using SharpArch.Testing;
 using SharpArch.Testing.NUnit;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Tests.Northwind.Web.Controllers
 {
@@ -16,15 +19,22 @@ namespace Tests.Northwind.Web.Controllers
     {
         [Test]
         public void CanListCustomers() {
-            CustomersController controller = 
+            CustomersController controller =
                 new CustomersController(CreateMockCustomerRepository());
 
-            ViewResult result = 
-                controller.Index().AssertViewRendered().ForView("");
+            var actionResult = controller.Index();
 
-            result.ViewData.ShouldNotBeNull();
-            (result.ViewData.Model as List<Customer>).ShouldNotBeNull();
-            (result.ViewData.Model as List<Customer>).Count.ShouldEqual(2);
+            // Check if it's a ViewResult
+            ClassicAssert.IsInstanceOf<ViewResult>(actionResult);
+
+            ViewResult result = (ViewResult)actionResult;
+
+            // Check view name (original used ForView(""))
+            ClassicAssert.AreEqual("", result.ViewName);
+
+            ClassicAssert.IsNotNull(result.ViewData);
+            ClassicAssert.IsNotNull(result.ViewData.Model as List<Customer>);
+            ClassicAssert.AreEqual(2, (result.ViewData.Model as List<Customer>).Count);
         }
 
         public ICustomerRepository CreateMockCustomerRepository() {

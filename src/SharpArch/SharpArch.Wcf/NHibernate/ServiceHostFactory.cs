@@ -1,13 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using CoreWCF;
 
 namespace SharpArch.Wcf.NHibernate
 {
-    public class ServiceHostFactory : System.ServiceModel.Activation.ServiceHostFactory
+    // Simplified ServiceHostFactory that works with CoreWCF
+    // without depending on the removed System.ServiceModel.Activation namespace
+    public class ServiceHostFactory
     {
-        protected override System.ServiceModel.ServiceHost CreateServiceHost(Type serviceType, Uri[] baseAddresses) {
+        public virtual ServiceHost CreateServiceHost(Type serviceType, Uri[] baseAddresses) {
             return new ServiceHost(serviceType, baseAddresses);
         }
     }
